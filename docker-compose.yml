@@ -1,0 +1,28 @@
+# Docker Compose for Flutter Android Development
+# Connects to host ADB server and persists pub-cache
+
+version: '3.8'
+
+services:
+  flutter-dev:
+    build:
+      context: .
+      args:
+        USER_ID: ${USER_ID:-1000}
+        GROUP_ID: ${GROUP_ID:-1000}
+    container_name: flutter_iot_container
+    network_mode: host
+    privileged: true
+    volumes:
+      # Map project source code
+      - .:/home/developer/app
+      # Persist flutter pub cache to avoid re-downloading
+      - pub_cache:/home/developer/.pub-cache
+    environment:
+      - ADB_SERVER_SOCKET=tcp:localhost:5037
+    # Keep container alive
+    tty: true
+    stdin_open: true
+
+volumes:
+  pub_cache:
